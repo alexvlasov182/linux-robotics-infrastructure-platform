@@ -1,0 +1,14 @@
+[Unit]
+Description=Robot Health Monitoring Agent
+After=network.target
+
+[Service]
+Type=simple
+User=redhat
+WorkingDirectory=/opt/robot-agent
+ExecStart=/opt/robot-agent/.venv/bin/python /opt/robot-agent/health_agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
