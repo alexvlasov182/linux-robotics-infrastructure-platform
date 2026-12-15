@@ -1,8 +1,26 @@
+import logging
 import platform
 import shutil
+import signal
 import time
 
 import psutil
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+
+logger = logging.getLogger("robot-health-agent")
+
+running = True
+
+
+def handle_shutdown(signum, frame):
+    global running
+    logger.info("Received shutdown signal: %s", signum)
+    running = False
 
 
 def collect_health():
@@ -20,15 +38,29 @@ def collect_health():
     }
 
 
+def main():
+    global running
+
+    signal.signal(signal.SIGTERM, handle_shutdown)
+    signal.signal(signal.SIGINT, handle_shutdown)
+
+    logger.info("Starting Robot Health Agent")
+
+    while running:
+        try:
+            health = collect_health()
+
+            for metric, value in health.items():
+                logger.info("%s: %s", metric, value)
+
+        except Exception:
+            logger.exception("Failed to collect system health metrics")
+
+        if running:
+            time.sleep(10)
+
+    logger.info("Robot Health Agent stopped gracefully")
+
+
 if __name__ == "__main__":
-    print("Starting Robot Health Agent...", flush=True)
-
-    while True:
-        health = collect_health()
-
-        print("\n=== ROBOT NODE HEALTH ===", flush=True)
-
-        for metric, value in health.items():
-            print(f"{metric}: {value}", flush=True)
-
-        time.sleep(10)
+    main()
