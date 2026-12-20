@@ -10,3 +10,16 @@ venv/
 
 # Environment variables
 .env
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local configuration
+.env.*
+!.env.example
+
+# Test and coverage artifacts
+.coverage
+htmlcov/
