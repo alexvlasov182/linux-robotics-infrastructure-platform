@@ -1,0 +1,31 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.9.1
+    container_name: robotics-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.50
+
+  node-exporter:
+    image: prom/node-exporter:v1.10.2
+    container_name: robotics-node-exporter
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: 0.25
+
+volumes:
+  prometheus-data:
